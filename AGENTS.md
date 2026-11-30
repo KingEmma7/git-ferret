@@ -88,11 +88,13 @@ hook runs `make typecheck test`, and the pre-commit hook formats and lints stage
   fixture builders live in `tests/helpers.py`; there is deliberately no `conftest.py`.
 - Build real repositories with `make_repo`, `commit`, `clone_local`, and `run` from
   `tests.helpers`. The behaviour worth protecting is git's own, so mocking git tests nothing useful.
-- Coverage is measured over `git_ferret/` with a floor of 95 in `pyproject.toml`. Do not duplicate
-  an existing test just to move the number; cover a distinct path or a distinct failure mode.
-- The suite runs on Linux, macOS, and Windows. Keep subprocess decoding on UTF-8, build paths with
-  `pathlib` rather than joining strings with `/`, and let the entry point own the output encoding:
-  the CLI reconfigures its streams to UTF-8 rather than the console code page.
+- Coverage is measured over `git_ferret/`, including branch coverage, with a floor of 90 in
+  `pyproject.toml`. Do not duplicate an existing test just to move the number; cover a distinct
+  path or a distinct failure mode.
+- The suite runs on Linux on every pull request and on macOS and Windows nightly. Keep subprocess
+  decoding on UTF-8, build paths with `pathlib` rather than joining strings with `/`, and let the
+  entry point own the output encoding: the CLI reconfigures its streams to UTF-8 rather than the
+  console code page.
 - New scripts under `scripts/` need unit tests too. `scripts/check_commit_msg.py` runs on every
   commit, so its edge cases matter.
 
@@ -118,7 +120,9 @@ are Markdown; `gh` can start from one with `--template`, but that flag cannot co
 - PR titles are squash-merged and parsed by release-please, so they use Conventional Commits.
 - The `merge-gate` job in `.github/workflows/ci.yml` aggregates the required CI jobs;
   `dependency-review` and `CodeQL` are required separately. Its `needs` list covers lint,
-  type-check, the cross-platform test job, coverage, build, and audit.
+  doc-links, type-check, the test job, coverage, build, and audit. The test job runs on Linux; the
+  nightly workflow repeats it on macOS and Windows and checks external documentation links, and it
+  is not part of the gate.
 - Issue titles: imperative, descriptive, no trailing period. Issue templates apply `bug` and
   `enhancement`; add other labels deliberately, and never apply Dependabot's automation labels by
   hand.
@@ -137,7 +141,7 @@ are Markdown; `gh` can start from one with `--template`, but that flag cannot co
 - `git_ferret/`: the package. `cli.py` is the entry point, `gitcmd.py` is the only module that
   shells out to git, `report.py` renders the markdown, and `analysis/` holds the verdicts.
 - `tests/`: the suite plus `tests/helpers.py`, the real-repository fixture builders.
-- `scripts/`: `coverage_summary.py`, `check_commit_msg.py`, and `check_spdx.py`.
+- `scripts/`: `check_commit_msg.py` and `check_spdx.py`.
 - `.githooks/`: `commit-msg`, `pre-commit`, and `pre-push`, which chain to any global hooks.
 - `.github/`: workflows, the composite setup action, issue and pull request templates, and
   Dependabot configuration.

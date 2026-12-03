@@ -53,7 +53,9 @@ def fetch_all(repo: Path) -> tuple[bool, datetime | None]:
     ``--all`` rather than a bare fetch because analyses read remote branches
     across every configured remote; fetching only ``origin`` would leave the
     others permanently stale while the tool reported confident verdicts about
-    them. Returns ``(success, time_of_last_successful_fetch)``.
+    them. Returns ``(success, time_of_this_run's_fetch_or_None)``. ``None``
+    means this run wrote no fetch timestamp: there was no remote to fetch, or
+    the fetch failed. The caller keeps the timestamp the analysis found.
 
     A fetch that runs past the timeout is a failed fetch like any other: the run
     carries on and the repository is reported as stale. A git that cannot be
@@ -91,7 +93,11 @@ def _fetch_head_time(git_dir: Path, *, fetched: bool = False) -> datetime | None
 
 
 def fetch_head_mtime(repo: Path) -> datetime | None:
-    """Modification time of a recorded fetch, or None without a fetch entry."""
+    """Modification time of a recorded fetch, or None without a fetch entry.
+
+    An empty ``FETCH_HEAD`` counts as no entry: a fetch that runs with nothing
+    to fetch can leave one behind.
+    """
     return _fetch_head_time(_git_dir(repo))
 
 

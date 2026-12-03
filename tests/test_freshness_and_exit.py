@@ -138,6 +138,30 @@ def test_local_scan_preserves_fetch_without_an_eligible_remote(
     assert fetch_head_mtime(clone) == previous
 
 
+def test_an_active_remote_is_fetched_when_another_is_skipped(tmp_path: Path):
+    clone = _clone_bare_origin(tmp_path)
+    empty = tmp_path / "empty.git"
+    run(tmp_path, "init", "--bare", str(empty))
+    run(clone, "remote", "add", "empty", empty.as_uri())
+    run(clone, "config", "remote.origin.skipFetchAll", "true")
+    run(clone, "config", "remote.empty.skipFetchAll", "false")
+    # Keep origin's refs old and skipped: the active remote is empty, so the
+    # only record of this run's fetch is the empty FETCH_HEAD it writes.
+    old = 1609459000
+    for ref in (clone / ".git" / "refs" / "remotes").rglob("*"):
+        if ref.is_file():
+            os.utime(ref, (old, old))
+    packed = clone / ".git" / "packed-refs"
+    if packed.exists():
+        os.utime(packed, (old, old))
+
+    result = _cli("local", str(clone))
+
+    assert result.returncode == 0, result.stderr
+    assert "fetched 2021-01-01" not in result.stdout
+    assert "\nfetched " in result.stdout
+
+
 def test_successful_fetch_from_an_empty_remote_is_fresh(tmp_path: Path):
     repo = make_repo(tmp_path / "repo")
     run(repo, "init", "--bare", str(tmp_path / "empty.git"))

@@ -126,7 +126,9 @@ def test_local_scan_preserves_fetch_without_an_eligible_remote(
     for ref in (clone / ".git" / "refs" / "remotes").rglob("*"):
         if ref.is_file():
             os.utime(ref, (1609459000, 1609459000))
-    os.utime(clone / ".git" / "packed-refs", (1609459000, 1609459000))
+    packed = clone / ".git" / "packed-refs"
+    if packed.exists():
+        os.utime(packed, (1609459000, 1609459000))
     os.utime(record, (1609459200, 1609459200))
     previous = fetch_head_mtime(clone)
     assert previous is not None

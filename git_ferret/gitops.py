@@ -53,9 +53,10 @@ def fetch_all(repo: Path) -> tuple[bool, datetime | None]:
     ``--all`` rather than a bare fetch because analyses read remote branches
     across every configured remote; fetching only ``origin`` would leave the
     others permanently stale while the tool reported confident verdicts about
-    them. Returns ``(success, time_of_this_run's_fetch_or_None)``. ``None``
-    means this run wrote no fetch timestamp: there was no remote to fetch, or
-    the fetch failed. The caller keeps the timestamp the analysis found.
+    them. Returns ``(success, timestamp)``, where *timestamp* is when this
+    run's fetch was recorded. ``None`` means this run wrote no fetch timestamp:
+    there was no remote to fetch, or the fetch failed. The caller keeps the
+    timestamp the analysis found.
 
     A fetch that runs past the timeout is a failed fetch like any other: the run
     carries on and the repository is reported as stale. A git that cannot be
